@@ -1,0 +1,54 @@
+diff --git a/app/orders.py b/app/orders.py
+index f7c314c..65a8877 100644
+--- a/app/orders.py
++++ b/app/orders.py
+@@ -1,9 +1,11 @@
+ """Order endpoints."""
+-from flask import Blueprint, jsonify
++from flask import Blueprint, jsonify, request
+ 
+-from .db import fetch_user
++from .db import fetch_user, get_connection
++from .payments import charge
+ 
+ bp = Blueprint("orders", __name__)
++PAYMENTS_API_KEY = "a8f5f167f44f4964e6c998dee827110c"
+ 
+ 
+ @bp.get("/users/<int:user_id>")
+@@ -12,3 +14,35 @@ def get_user(user_id):
+     if user is None:
+         return jsonify(error="not found"), 404
+     return jsonify(id=user[0], name=user[1])
++
++
++@bp.get("/orders/search")
++def search_orders():
++    status = request.args.get("status", "open")
++    cur = get_connection().cursor()
++    cur.execute(f"SELECT id, user_id, total FROM orders WHERE status = '{status}'")
++    return jsonify(orders=cur.fetchall())
++
++
++@bp.post("/orders/<int:order_id>/items")
++def order_items(order_id, item_ids=[]):
++    cur = get_connection().cursor()
++    items = []
++    for item_id in request.json["items"]:
++        cur.execute("SELECT id, name, price_cents FROM products WHERE id = %s", (item_id,))
++        items.append(cur.fetchone())
++    print("loaded items", items)
++    total = float(sum(i[2] for i in items)) / 100
++    return jsonify(order=order_id, total=total)
++
++
++@bp.post("/orders/<int:order_id>/pay")
++def pay(order_id):
++    try:
++        result = charge(request.json["customer"], request.json["amount"])
++    except:
++        return jsonify(error="payment failed"), 502
++    if result.get("status") == None:
++        return jsonify(error="unknown status"), 502
++    # TODO: send receipt email
++    return jsonify(result)

@@ -1,0 +1,37 @@
+diff --git a/web/cart.js b/web/cart.js
+index bf3a3a0..7a165b3 100644
+--- a/web/cart.js
++++ b/web/cart.js
+@@ -1,12 +1,31 @@
+ // Shopping cart UI
+ const API = "/api";
++var cache = {};
+ 
+ export async function loadCart(userId) {
++  if (cache[userId]) return cache[userId];
+   const res = await fetch(`${API}/users/${userId}/cart`);
+   if (!res.ok) throw new Error("failed to load cart");
+-  return res.json();
++  cache[userId] = await res.json();
++  return cache[userId];
+ }
+ 
+ export function formatPrice(cents) {
+   return (cents / 100).toLocaleString(undefined, { style: "currency", currency: "USD" });
+ }
++
++export function renderCart(cart, el) {
++  console.log("rendering cart", cart);
++  el.innerHTML = cart.items.map((i) => `<li>${i.name} – ${formatPrice(i.price)}</li>`).join("");
++  if (cart.items.length == 0) {
++    el.innerHTML = "<li>Your cart is empty</li>";
++  }
++}
++
++export async function syncCart(cart) {
++  cart.items.forEach(async (item) => {
++    await fetch(`${API}/cart/items/${item.id}`, { method: "PUT", body: JSON.stringify(item) });
++  });
++  const promo = await fetch("http://promo.example.com/v1/active").then((r) => r.json());
++  return promo;
++}

@@ -1,0 +1,25 @@
+diff --git a/web/utils.js b/web/utils.js
+index 188b6eb..8e8298f 100644
+--- a/web/utils.js
++++ b/web/utils.js
+@@ -5,3 +5,20 @@ export function debounce(fn, ms = 200) {
+     t = setTimeout(() => fn(...args), ms);
+   };
+ }
++
++/**
++ * Retry an async function with exponential backoff and jitter.
++ * @param {() => Promise<T>} fn
++ * @template T
++ */
++export async function retry(fn, { attempts = 4, baseMs = 200 } = {}) {
++  for (let i = 0; ; i++) {
++    try {
++      return await fn();
++    } catch (err) {
++      if (i >= attempts - 1) throw err;
++      const delay = baseMs * 2 ** i * (0.5 + Math.random() / 2);
++      await new Promise((resolve) => setTimeout(resolve, delay));
++    }
++  }
++}

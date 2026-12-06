@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CodeLens · AI code review</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%238b5cf6'/><circle cx='14' cy='14' r='6' fill='none' stroke='white' stroke-width='2.6'/><path d='m19 19 5 5' stroke='white' stroke-width='2.6' stroke-linecap='round'/></svg>" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="logo"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/><path d="m8.5 9 -1.5 1.5L8.5 12M12.5 9l1.5 1.5-1.5 1.5"/></svg></span>
+      <b>CodeLens</b><span class="sub">AI pull-request reviewer</span>
+    </div>
+    <div class="pills" id="pills"></div>
+  </header>
+
+  <div class="layout">
+    <aside class="side">
+      <button class="btn primary block" id="newBtn"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New review</button>
+      <h4>History</h4>
+      <ul class="history" id="history"></ul>
+    </aside>
+
+    <main class="main">
+      <!-- Input -->
+      <section id="inputView">
+        <h1>Review a change</h1>
+        <p class="muted">Static analysis catches security and bug patterns instantly. Related code is retrieved from the repo (BM25), and an LLM pass (optional) looks for logic and design issues.</p>
+        <div class="seg" id="modeTabs">
+          <button class="on" data-mode="samples">Samples</button>
+          <button data-mode="paste">Paste diff</button>
+          <button data-mode="pr">GitHub PR</button>
+        </div>
+        <div class="mode" data-mode="samples"><div class="samples" id="samples"></div></div>
+        <div class="mode" data-mode="paste" hidden>
+          <textarea id="diffInput" spellcheck="false" placeholder="Paste the output of `git diff` (or `git diff main...my-branch`) here"></textarea>
+        </div>
+        <div class="mode" data-mode="pr" hidden>
+          <input id="prUrl" class="text" placeholder="https://github.com/owner/repo/pull/123" />
+          <p class="muted small">Public PRs work without a token. Set <code>GITHUB_TOKEN</code> for private repos and to post reviews back via the webhook.</p>
+        </div>
+        <div class="opts">
+          <label class="check"><input type="checkbox" id="useCtx" checked /> Retrieve related code from repo
+            <input id="repoPath" class="text sm" value="demo" title="Local repository path (or 'demo')" /></label>
+          <label class="check" id="llmLabel"><input type="checkbox" id="useLLM" checked /> LLM pass</label>
+          <button class="btn primary" id="runBtn"><svg viewBox="0 0 24 24"><path d="M5 3l14 9-14 9z"/></svg>Run review</button>
+        </div>
+        <div class="error" id="error" hidden></div>
+      </section>
+
+      <!-- Result -->
+      <section id="resultView" hidden>
+        <div class="summary card">
+          <div class="sum-left">
+            <div class="verdict" id="verdict"></div>
+            <h2 id="rTitle"></h2>
+            <p id="rSummary"></p>
+            <div class="engine" id="engine"></div>
+          </div>
+          <div class="gauge">
+            <svg viewBox="0 0 120 70"><path d="M10 62a50 50 0 0 1 100 0" class="g-bg"/><path d="M10 62a50 50 0 0 1 100 0" class="g-fg" id="gFg"/></svg>
+            <div class="g-label"><b id="riskNum">0</b><span>risk</span></div>
+          </div>
+        </div>
+        <div class="filters" id="filters"></div>
+        <div class="cols">
+          <div id="files"></div>
+          <aside class="ctx card" id="ctxPanel">
+            <h3>Related code <span class="muted small">(retrieved context)</span></h3>
+            <div id="ctxList"></div>
+          </aside>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>

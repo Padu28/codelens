@@ -1,0 +1,26 @@
+{
+  "_comment": "Hand-labelled ground truth for the sample PRs. 'kind' = what a human reviewer would flag. Entries marked needsReasoning are logic issues that pattern rules cannot see - that is what the LLM pass is for.",
+  "01-orders-api": [
+    {"path": "app/orders.py", "line": 8,  "kind": "secret"},
+    {"path": "app/orders.py", "line": 23, "kind": "sql-injection"},
+    {"path": "app/orders.py", "line": 28, "kind": "mutable-default"},
+    {"path": "app/orders.py", "line": 32, "kind": "n-plus-one"},
+    {"path": "app/orders.py", "line": 34, "kind": "debug-print"},
+    {"path": "app/orders.py", "line": 35, "kind": "float-money"},
+    {"path": "app/orders.py", "line": 42, "kind": "client-controlled-amount", "needsReasoning": true},
+    {"path": "app/orders.py", "line": 43, "kind": "bare-except"},
+    {"path": "app/orders.py", "line": 45, "kind": "none-compare"},
+    {"path": "app/orders.py", "line": 47, "kind": "todo"}
+  ],
+  "02-cart-frontend": [
+    {"path": "web/cart.js", "line": 3,  "kind": "var"},
+    {"path": "web/cart.js", "line": 9,  "kind": "stale-cache-never-invalidated", "needsReasoning": true},
+    {"path": "web/cart.js", "line": 18, "kind": "console-log"},
+    {"path": "web/cart.js", "line": 19, "kind": "xss"},
+    {"path": "web/cart.js", "line": 20, "kind": "loose-equality"},
+    {"path": "web/cart.js", "line": 26, "kind": "async-foreach"},
+    {"path": "web/cart.js", "line": 27, "kind": "n-plus-one"},
+    {"path": "web/cart.js", "line": 29, "kind": "plain-http"}
+  ],
+  "03-retry-helper": []
+}
