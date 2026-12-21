@@ -86,16 +86,11 @@ flowchart LR
 **Risk score:** the sum of severity weights (critical 35, major 12, minor 3, info 1) × confidence, plus a size penalty for large PRs, capped at 100.
 **Verdict:** any critical or major issue → *Request changes*; only minor issues → *Comment*; nothing → *Approve*.
 
-### Scaling it up (interview talking points)
+### Scaling it up
 - **Webhook bursts:** acknowledge fast, put work on a queue (Azure Service Bus), and let workers review asynchronously. That keeps GitHub's 10-second webhook timeout safe.
 - **Large monorepos:** build the index incrementally per commit, use embeddings in Azure AI Search, and retrieve per hunk instead of per file.
 - **LLM cost:** cache by diff hash, send only changed hunks plus the top-K context, and use a small model first with escalation for risky files.
 - **Quality loop:** track which comments developers resolve vs. dismiss, and feed that back into rule weights and few-shot examples.
-
-## 📄 Resume bullets
-- Built a GitHub-integrated AI code reviewer in Python. It combines **30+ static analysis rules**, **BM25 retrieval of repository context** and an optional LLM pass (OpenAI / Azure OpenAI / Anthropic), and posts inline review comments through HMAC-verified webhooks.
-- Reached **precision 1.00 and recall 0.89** on a hand-labelled PR set with rules alone. Used the LLM pass for logic bugs, protected by a hallucination guard that drops comments on lines the PR didn't change.
-- Added production safeguards: **sha256 diff caching, per-repo token-bucket rate limiting, graceful degradation when the LLM fails**, review history and a risk score with verdicts.
 
 ## 🗂 Structure
 ```
