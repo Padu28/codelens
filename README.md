@@ -1,5 +1,7 @@
 # 🔍 CodeLens: AI pull-request reviewer
 
+![ci](https://github.com/Padu28/codelens/actions/workflows/ci.yml/badge.svg)
+
 CodeLens is a GitHub-integrated code reviewer. It combines **deterministic static analysis** (fast, free, never hallucinates),
 **repository context retrieval** (so the reviewer sees code outside the diff) and an **optional LLM pass** for logic and design issues.
 Findings appear as inline comments on the diff, next to a risk score and a verdict, and can be posted back to the PR automatically through a webhook.
@@ -42,7 +44,8 @@ The labelled set is small. Growing it with real PRs is the obvious next step, an
 ## 🚀 Run it
 
 ```bash
-cd 4-CodeLens
+git clone https://github.com/Padu28/codelens.git
+cd codelens
 python -m codelens.server               # http://localhost:8080  (Windows: py -m codelens.server)
 python -m unittest discover -s tests    # 14 tests
 python scripts/evaluate.py              # precision / recall
